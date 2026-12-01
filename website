@@ -1,0 +1,545 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import mentorUrl from 'container:///mnt/data/src/assets/70828c4ae13f19c2-image_20261202_011111.webp';
+import { Phone, MessageCircle, CheckCircle2, ShieldCheck, ArrowRight, Star, Sparkles, Search, Download, RefreshCw, Eye, Copy, ChevronDown, Clock3, Zap, Target, TrendingUp, Megaphone, Mic, MessageSquareText, Bot, Workflow, PenTool, Palette, Users, Lock, BarChart3, Code2, GraduationCap, Briefcase, Crown, CalendarCheck, CreditCard, FileText, LayoutGrid, BookOpen, Presentation, Languages, FileCheck, Building2, Rocket, HeartHandshake } from 'lucide-react';
+
+type LeadValue = { fullName: string; mobile: string; businessName: string; interest: string; interestKind: string; budget: string; message: string; status: string; source: string; };
+type LeadRecord = { id: string; value: LeadValue; created_at: string; updated_at: string };
+
+const SERVICES = [
+  { name: 'Bulk SMS', kind: 'Service', desc: 'Transactional, Promotional & OTP — fast delivery, clear reporting.', icon: MessageSquareText, tag: 'High delivery' },
+  { name: 'Bulk Voice Calls', kind: 'Service', desc: 'Pre-recorded calls — hazaron tak ek saath, ek hi message.', icon: Mic, tag: 'Instant reach' },
+  { name: 'WhatsApp Services', kind: 'Service', desc: 'Order updates, offers, reminders aur support — sab WhatsApp par.', icon: MessageCircle, tag: 'Most loved' },
+  { name: 'Digital Marketing', kind: 'Service', desc: 'PPC, Google Ads, Social Media Marketing aur SEO — strategy ke saath.', icon: Megaphone, tag: 'Full growth' },
+  { name: 'WhatsApp Chatbot (Official API)', kind: 'Service', desc: '24x7 auto-reply, lead capture aur follow-up — bina team badhaye.', icon: Bot, tag: 'Automation' },
+  { name: 'Digital Automation', kind: 'Service', desc: 'Workflows jo time, paisa aur follow-up ki tension bachaye.', icon: Workflow, tag: 'Smart systems' },
+  { name: 'Design Development', kind: 'Service', desc: 'Website & software jo sirf sundar nahi — convert kare.', icon: PenTool, tag: 'Built to sell' },
+  { name: 'Graphic Design', kind: 'Service', desc: 'Logo, creatives aur brand identity jo yaad rahe.', icon: Palette, tag: 'Stand out' },
+  { name: 'Custom Software Development', kind: 'Custom Software', desc: 'Custom CRM, Lead Management, Business Apps, Web Apps & Automation Software — aapke business ke liye bana, template nahi.', icon: Code2, tag: 'NEW • Built for you', highlight: true },
+];
+
+const COURSES = [
+  {
+    id: 'Complete Digital Marketing Course', kind: 'Course', badge: 'Students • Job Seekers • Business Owners', icon: GraduationCap,
+    title: 'Complete Digital Marketing Course', hook: 'Seekhna nahi — kaam aana chahiye.',
+    who: 'Students, job seekers aur business owners — jo digital ko career ya growth ka weapon banana chahte hain.',
+    points: ['Social Media Marketing', 'Meta Ads + Google Ads', 'Content, Analytics & Strategy'],
+    outcome: 'Outcome: Portfolio-ready skills + practical campaigns + confidence interviews aur clients ke saamne.'
+  },
+  {
+    id: 'Interview Prep + Job Readiness', kind: 'Course', badge: 'Job Ke Liye Ready — Asli Tareeke Se', icon: Briefcase,
+    title: 'Interview Prep + Job Readiness', hook: 'Degree kaafi nahi — bolna, dikhana aur jeetna aana chahiye.',
+    who: 'Students aur freshers — jo interview me atak jaate hain, chahe talent poora ho.',
+    points: ['Personality Development', 'Communication Skill + Spoken English', 'Presentation Skill + Resume Building', 'Mock Interviews + Student Referrals For Jobs'],
+    outcome: 'Outcome: Interview room me ghabrahat nahi — clarity, confidence aur ek strong first impression.'
+  },
+  {
+    id: 'Digital Marketing For Businessmen Using AI', kind: 'Course', badge: 'Premium • Limited Seats', icon: Crown,
+    title: 'Digital Marketing For Businessmen Using AI', hook: 'Agency ke bharose mat raho — apna business khud grow karo.',
+    who: 'Sirf business owners ke liye — jo apna marketing khud samajhna aur control karna chahte hain.',
+    points: ['AI se Content — fast, consistent, on-brand', 'AI se Ads — sahi audience, sahi message', 'AI se Automation — follow-up bina bhoole', 'Apna Business Khud Grow Karo Bina Agency Ke'],
+    outcome: 'Outcome: Personal mentoring ke saath ek system jo aapke business ke liye roz kaam kare — aapke control me.'
+  },
+];
+
+const VSL_STEPS = [
+  { n: '01', t: 'Research', d: 'Aapka business, audience aur competitors — pehle samajhte hain.' },
+  { n: '02', t: 'Platform Selection', d: 'GMB, Instagram, FB Business Page, LinkedIn (agar zaroori ho), YouTube — jo chahiye wahi.' },
+  { n: '03', t: 'Performance Marketing', d: 'Ads sirf chalane ke liye nahi — result laane ke liye.' },
+  { n: '04', t: 'Bulk Voice + WhatsApp', d: 'Bulk Voice Call + Bulk WhatsApp + Virtual WhatsApp — follow-up jo rukta nahi.' },
+  { n: '05', t: 'Website Building', d: 'Ek website jo trust banaye aur enquiry laaye.' },
+  { n: '06', t: 'Reporting', d: 'Kya chala, kya nahi — sab saaf-saaf, har mahine.' },
+];
+
+const SYSTEM_FEATURES = [
+  { t: 'CRM', d: 'Har lead ek jagah — koi naam, number ya enquiry gum nahi.', i: Users },
+  { t: 'Automation', d: 'Follow-up, reminders aur messages — system khud kare.', i: Workflow },
+  { t: 'Follow-up', d: 'Jo lead thanda pad raha hai, usko wapas laane ka plan.', i: MessageCircle },
+  { t: 'Catalogue', d: 'Aapke products / services — share karne layak, sundar format me.', i: LayoutGrid },
+  { t: 'Payment Link', d: 'Payment maangna awkward nahi — link bhejo, payment aaye.', i: CreditCard },
+  { t: 'Invoice', d: 'Professional invoice — bina Excel ke jhanjhat.', i: FileText },
+  { t: 'Appointment', d: 'Booking, confirmation aur reminder — sab ek flow me.', i: CalendarCheck },
+];
+
+const WHY = [
+  { t: 'Knowledgeable Team', d: 'Jo kaam karte hain, usko andar se jaante hain.', i: BookOpen },
+  { t: 'Complete Client Satisfaction', d: 'Kaam tab khatam jab aap satisfied ho.', i: HeartHandshake },
+  { t: 'Ethical Business Policies', d: 'Jo bola, wahi hoga. Koi chhupa hua funda nahi.', i: ShieldCheck },
+  { t: 'Affordable Pricing', d: 'Chhote business ke liye bhi samajhdar pricing.', i: Target },
+  { t: 'Reliable Services', d: 'Deadline aur delivery — dono par bharosa.', i: CheckCircle2 },
+  { t: 'Transparent Dealings', d: 'Price, plan aur result — sab saaf-saaf.', i: Eye },
+  { t: 'Easy Payment Mode', d: 'UPI se payment — simple aur fast.', i: CreditCard },
+  { t: 'Wide Connectivity', d: 'Poore India tak ka reach.', i: Megaphone },
+  { t: 'Advanced Technology', d: 'AI + automation — purane tareekon se aage.', i: Rocket },
+  { t: 'Live In Touch With Customers', d: 'Aap kabhi “bas ek client” nahi — hum touch me rehte hain.', i: MessageCircle },
+  { t: '10+ Years Experience', d: 'Since 2017 — Delivering Excellence in Marketing and Training.', i: Clock3 },
+  { t: '400+ Brands', d: '400+ brand collaborations ka bharosa.', i: Users },
+];
+
+const MENTOR_BLOCKS = [
+  { n: '1', t: 'Certified Digital Marketing Coach — Theory Nahi, Proven System', d: 'As a Certified Digital Marketing Coach, Shubham doesn\'t teach from PDFs and outdated notes. He teaches the exact system he uses for his own clients — what works in the real market today, what doesn\'t, and where you should not waste your money. Every concept is backed by live campaigns, live results, and live mistakes — so you learn faster.' },
+  { n: '2', t: 'Content Marketing — Jo Logon Ko Rokta Hai', d: 'Shubham has built content systems that don\'t just get views, they get enquiries. From hooks to storytelling to Reels to carousels — he teaches content that makes a stranger stop, watch, trust, and take action. His philosophy is simple: Content is not for likes, content is for clients.' },
+  { n: '3', t: 'Performance Marketing — Jo Paisa Wapas Lata Hai', d: 'With hands-on experience in Meta Ads, Google Ads, and lead generation funnels, Shubham has managed campaigns where every rupee is tracked. He doesn\'t teach theory of "boost post" — he teaches how to build a complete funnel: Ad → Landing Page → WhatsApp → Follow-up → Sale. Where to spend, where to stop, and how to scale what is working.' },
+  { n: '4', t: 'AI Automation — Jo Tumhare Liye 24/7 Kaam Karta Hai', d: 'Shubham builds AI-powered systems that capture leads, auto-reply on WhatsApp, send follow-ups, book appointments, and nurture cold leads — even while you sleep. From Bulk WhatsApp + Bulk Voice to Chatbots to CRM automation, he shows you how to replace manual follow-up with a smart system that never forgets a lead.' },
+  { n: '5', t: '360° Marketing — Poora Business, Ek Strategy', d: 'This is what makes him different. Shubham doesn\'t teach one platform in isolation. He builds a complete 360° ecosystem for a business: Research → Platform Selection (GMB, Instagram, Facebook, LinkedIn, YouTube) → Content → Performance Marketing → Automation → Website → Reporting. Whether it\'s a local shop, a coaching institute, a real estate business, or a personal brand — he knows how to connect every piece into one growth machine.' },
+];
+
+const BUDGETS = ['< ₹10k', '₹10–25k', '₹25–50k', '₹50k+'];
+// Sheet webhook — Google Sheets lead sync (URL is not displayed anywhere on the page)
+const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbweFcvd9OVtNlO559pFK47XzM61UjT0VFMvYB2wUv4H4H02qEqS9b8LgYzgrpgvNgI0zg/exec';
+const PHONE = '919579937113';
+const DISPLAY_PHONE = '+91-9579937113';
+
+async function api(action: string, args: any) {
+  const res = await fetch('actions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, args }) });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || json.error) throw new Error(json.error || 'Request failed. Please try again.');
+  return json.data;
+}
+function csvEscape(v: string) { return `"${String(v || '').replaceAll('"', '""')}"`; }
+
+export default function App() {
+  const [interest, setInterest] = useState('Digital Marketing');
+  const [interestKind, setInterestKind] = useState('Service');
+  const [fullName, setFullName] = useState('');
+  const [mobile, setMobile] = useState('');
+  const [businessName, setBusinessName] = useState('');
+  const [budget, setBudget] = useState('');
+  const [message, setMessage] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState('');
+  const [partialId, setPartialId] = useState<string | null>(null);
+  const [partialSaved, setPartialSaved] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [showAdmin, setShowAdmin] = useState(false);
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [passcodeOpen, setPasscodeOpen] = useState(false);
+  const [passcode, setPasscode] = useState('');
+  const [passcodeError, setPasscodeError] = useState('');
+  const [leads, setLeads] = useState<LeadRecord[]>([]);
+  const [leadsLoading, setLeadsLoading] = useState(false);
+  const [leadsError, setLeadsError] = useState('');
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('All');
+  const [csvText, setCsvText] = useState('');
+  const [copyMsg, setCopyMsg] = useState('');
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const savedSignature = useRef('');
+  const savingRef = useRef(false);
+
+  const nameValid = fullName.trim().length >= 3;
+  const mobileValid = /^[6-9]\d{9}$/.test(mobile.trim());
+  const progress = useMemo(() => {
+    const bits = [nameValid, mobileValid, businessName.trim().length > 1, !!interest, !!budget];
+    return Math.round((bits.filter(Boolean).length / bits.length) * 100);
+  }, [nameValid, mobileValid, businessName, interest, budget]);
+
+  const reloadRecords = async () => {
+    const data = await api('records.list', { collection: 'leads' });
+    setLeads(Array.isArray(data?.records) ? data.records : []);
+  };
+  useEffect(() => { reloadRecords().catch(() => setLeadsError('Leads abhi load nahi ho rahe. Page refresh karke dobara try karein.')); }, []);
+
+  useEffect(() => {
+    const checkHash = () => {
+      const h = window.location.hash;
+      if (h === '#admin' || h === '#admin-section') { setAdminUnlocked(true); setShowAdmin(true); }
+    };
+    checkHash();
+    window.addEventListener('hashchange', checkHash);
+    return () => window.removeEventListener('hashchange', checkHash);
+  }, []);
+
+  useEffect(() => {
+    if (success || savingRef.current) return;
+    const sig = `${fullName.trim()}|${mobile.trim()}|${businessName.trim()}|${interest}|${interestKind}|${budget}|${message.trim()}`;
+    if (sig === savedSignature.current) return;
+    if (!nameValid || !mobileValid) return;
+    const t = window.setTimeout(async () => {
+      savingRef.current = true;
+      try {
+        const value: LeadValue = { fullName: fullName.trim(), mobile: mobile.trim(), businessName: businessName.trim(), interest, interestKind, budget, message: message.trim(), status: 'partial', source: 'Alka Elites' };
+        if (partialId) await api('records.replace', { collection: 'leads', id: partialId, value });
+        else { const created = await api('records.create', { collection: 'leads', value, idempotency_key: `partial-${mobile.trim()}-${Date.now()}` }); if (created?.id) setPartialId(created.id); }
+        savedSignature.current = sig; setPartialSaved(true); setToast('Draft saved — aapka progress safe hai'); window.setTimeout(() => setToast(''), 2600);
+      } catch { } finally { savingRef.current = false; }
+    }, 900);
+    return () => window.clearTimeout(t);
+  }, [fullName, mobile, businessName, interest, interestKind, budget, message, nameValid, mobileValid, partialId, success]);
+
+  const chooseInterest = (name: string, kind: string) => {
+    setInterest(name); setInterestKind(kind); setSuccess(false);
+    document.getElementById('lead-form')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const validate = () => {
+    const e: Record<string, string> = {};
+    if (!nameValid) e.fullName = 'Poora naam likhein (min 3 letters).';
+    if (!mobileValid) e.mobile = '10-digit mobile number likhein, jo 6–9 se shuru ho.';
+    if (!interest) e.interest = 'Kis cheez me interested hain — choose karein.';
+    if (businessName.trim().length < 2) e.businessName = 'Business ka naam ya goal likhein.';
+    if (!budget) e.budget = 'Monthly budget choose karein.';
+    setErrors(e); return Object.keys(e).length === 0;
+  };
+
+  const handleSubmit = async (ev: React.FormEvent) => {
+    ev.preventDefault(); setSubmitError('');
+    if (!validate()) { document.getElementById('lead-form')?.scrollIntoView({ behavior: 'smooth' }); return; }
+    setBusy(true);
+    try {
+      // Sheet webhook — send the lead to Google Sheets without blocking the success screen.
+      try {
+        console.log('Sheet sync attempted');
+        const sheetUrl = `${SHEET_WEBHOOK_URL}?name=${encodeURIComponent(fullName.trim())}&mobile=${encodeURIComponent(mobile.trim())}&phone=${encodeURIComponent(mobile.trim())}&interest=${encodeURIComponent(interest)}&business=${encodeURIComponent(businessName.trim())}&budget=${encodeURIComponent(budget)}&message=${encodeURIComponent(message.trim())}`;
+        void fetch(sheetUrl, { method: 'GET', mode: 'no-cors' }).catch(() => {});
+        try { const beacon = new Image(); beacon.src = sheetUrl; } catch {}
+      } catch {}
+      const value: LeadValue = { fullName: fullName.trim(), mobile: mobile.trim(), businessName: businessName.trim(), interest, interestKind, budget, message: message.trim(), status: 'submitted', source: 'Alka Elites' };
+      if (partialId) await api('records.replace', { collection: 'leads', id: partialId, value });
+      else { const created = await api('records.create', { collection: 'leads', value, idempotency_key: `lead-${mobile.trim()}-${fullName.trim().replace(/\s+/g, '-')}` }); if (created?.id) setPartialId(created.id); }
+      await reloadRecords(); setSuccess(true); setToast('Lead saved! Ab WhatsApp par audit bhejein.'); window.setTimeout(() => setToast(''), 3000);
+      document.getElementById('lead-form')?.scrollIntoView({ behavior: 'smooth' });
+    } catch (e) { setSubmitError(e instanceof Error ? e.message : 'Kuch gadbad hui. Dobara try karein.'); } finally { setBusy(false); }
+  };
+
+  const resetForm = () => { setSuccess(false); setFullName(''); setMobile(''); setBusinessName(''); setBudget(''); setMessage(''); setPartialId(null); savedSignature.current = ''; setPartialSaved(false); };
+  const waLink = `https://wa.me/919579937113?text=Hi Alka Elites, mujhe FREE Growth Audit chahiye.%0A%0AName: ${encodeURIComponent(fullName)}%0AMobile: ${encodeURIComponent(mobile)}%0AInterested In: ${encodeURIComponent(interest)} (${encodeURIComponent(interestKind)})%0ABusiness / Goal: ${encodeURIComponent(businessName)}%0ABudget: ${encodeURIComponent(budget)}${message ? `%0AMessage: ${encodeURIComponent(message)}` : ''}`;
+
+  const unlockAdmin = () => {
+    if (passcode === '9579') {
+      setAdminUnlocked(true); setShowAdmin(true); setPasscodeOpen(false); setPasscode(''); setPasscodeError('');
+      window.setTimeout(() => document.getElementById('admin-section')?.scrollIntoView({ behavior: 'smooth' }), 80);
+    } else { setPasscodeError('Galat passcode. Dobara try karein.'); }
+  };
+
+  const filtered = useMemo(() => leads.filter(l => {
+    const v = l.value || {} as LeadValue;
+    const q = search.trim().toLowerCase();
+    const okQ = !q || [v.fullName, v.mobile, v.businessName, v.interest, v.interestKind].some(x => String(x || '').toLowerCase().includes(q));
+    const okF = filter === 'All' || v.interest === filter || v.interestKind === filter;
+    return okQ && okF;
+  }), [leads, search, filter]);
+
+  const exportCsv = () => {
+    const header = ['Name', 'Mobile', 'Business / Goal', 'Interested In', 'Type', 'Budget', 'Status', 'Message', 'Created'];
+    const rows = filtered.map(l => [l.value.fullName, l.value.mobile, l.value.businessName, l.value.interest, l.value.interestKind, l.value.budget, l.value.status, l.value.message, new Date(l.created_at).toLocaleString('en-IN')]);
+    const csv = [header, ...rows].map(r => r.map(csvEscape).join(',')).join('\n');
+    setCsvText(csv);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' }); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'alka-elites-leads.csv'; a.click(); URL.revokeObjectURL(url);
+  };
+  const copyCsv = () => { const ta = document.createElement('textarea'); ta.value = csvText; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); setCopyMsg('CSV copy ho gaya'); window.setTimeout(() => setCopyMsg(''), 2200); };
+  const deleteLead = async (id: string) => { try { await api('records.delete', { collection: 'leads', id }); await reloadRecords(); setDeleteId(null); setToast('Lead delete ho gaya'); window.setTimeout(() => setToast(''), 2200); } catch { setLeadsError('Delete nahi hua. Dobara try karein.'); } };
+
+  const inputCls = (bad?: string) => `w-full rounded-2xl border bg-white/[.07] px-4 py-3.5 text-[15px] outline-none transition placeholder:text-[#9AA0C2] focus:border-[#A855F7] focus:ring-2 focus:ring-[#A855F7]/30 ${bad ? 'border-red-400' : 'border-white/15'}`;
+  const allOptions = [...SERVICES.map(s => s.name), ...COURSES.map(c => c.id)];
+
+  return (
+    <div data-safe-area-inset-root style={{ boxSizing: 'border-box', paddingTop: 'var(--safe-area-inset-top)' }} className="min-h-screen bg-[var(--bg)] text-white overflow-x-clip">
+      <header data-safe-area-sticky-top style={{ top: 'var(--safe-area-inset-top)' }} className="sticky z-40 border-b border-white/10 bg-[#0B1026]/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <a href="#top" className="flex items-center gap-2.5">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#E6B84A] to-[#C99A2E] text-lg font-black text-[#171204]">A</span>
+            <span className="leading-tight"><span className="block text-[15px] font-extrabold tracking-tight sm:text-base">ALKA ELITES</span><span className="block max-w-[240px] text-[10px] font-medium leading-snug text-[#C7CBE6] sm:max-w-none sm:text-[11px]">Since 2017 — Delivering Excellence in Marketing and Training</span></span>
+          </a>
+          <div className="flex items-center gap-2">
+            <a href={`tel:+${PHONE}`} className="hidden items-center gap-1.5 rounded-full chip px-3 py-2 text-xs font-bold sm:flex"><Phone className="h-3.5 w-3.5" /> {DISPLAY_PHONE}</a>
+          </div>
+        </div>
+      </header>
+
+      <main id="top" className="mx-auto max-w-6xl px-4 pb-28 sm:px-6 sm:pb-16">
+        {/* 1 HERO */}
+        <section className="relative overflow-hidden pt-8 sm:pt-14">
+          <div className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-[#A855F7]/30 blur-[90px]" />
+          <div className="pointer-events-none absolute left-0 top-44 h-56 w-56 rounded-full bg-[#E6B84A]/20 blur-[80px]" />
+          <div className="relative">
+            <p className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-[#E6B84A]/40 bg-[#E6B84A]/10 px-3 py-1.5 text-[11px] font-bold tracking-wide text-[#F5DE9A]"><Sparkles className="h-3.5 w-3.5" /> SINCE 2017 • 400+ BRANDS • FREE GROWTH AUDIT</p>
+            <h1 className="font-display mt-5 max-w-3xl text-[clamp(2rem,7.5vw,4.3rem)] font-black leading-[1.02] tracking-tight">Aapka Business Grow Kyu Nahi Ho Raha?<br /><span className="gradient-text">Kyunki Aapko Follow-up Karne Wala System Nahi Mila.</span></h1>
+            <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[#C7CBE6] sm:text-lg">Alka Elites — <strong className="text-white">Digital Marketing + AI Automation + Custom Software</strong>, sab ek jagah. Leads aate hain, system follow-up karta hai, business grow hota hai.</p>
+            <p className="mt-3 max-w-2xl text-sm font-semibold text-[#F5DE9A]">We Listen, We Understand, We Provide Solution.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <a href="#lead-form" className="gradient-btn inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-extrabold">FREE Growth Audit <ArrowRight className="h-4 w-4" /></a>
+              <a href="#courses" className="inline-flex items-center gap-2 rounded-full border border-[#E6B84A]/50 bg-[#E6B84A]/10 px-5 py-3.5 text-[15px] font-bold text-[#F5DE9A]"><GraduationCap className="h-4 w-4" /> Courses Dekho</a>
+              <a href={waLink} target="_blank" rel="noopener" className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-3.5 text-[15px] font-bold"><MessageCircle className="h-4 w-4 text-[#25D366]" /> WhatsApp Karein</a>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {[['400+','Brand Collaborations'], ['10+ Years','Since 2017'], ['Delivering Excellence','Marketing & Training'], ['Shubham Chavhan','CEO']].map(([a, b]) => (
+                <span key={a} className="chip rounded-full px-3.5 py-2 text-xs"><strong className="text-white">{a}</strong> <span className="text-[#C7CBE6]">• {b}</span></span>
+              ))}
+            </div>
+            <p className="mt-3 text-xs font-semibold text-[#F5DE9A]">Since 2017 — Delivering Excellence in Marketing and Training</p>
+          </div>
+        </section>
+
+        {/* 2 PAIN / VSL */}
+        <section className="mt-14">
+          <p className="text-xs font-bold tracking-[0.18em] text-[#E6B84A]">VSL • SACH JO KOI NAHI BOLTA</p>
+          <h2 className="font-display mt-2 max-w-3xl text-[clamp(1.7rem,5.5vw,2.6rem)] font-black leading-tight">Problem Tool Me Nahi, <span className="text-[#E6B84A]">Strategy Me Hai.</span></h2>
+          <div className="mt-6 grid gap-3 md:grid-cols-3">
+            {[
+              { t: 'Leads Aate Hain, Follow-up Nahi Hota', d: 'Enquiry aayi, reply late hua, customer kisi aur ke paas chala gaya. Lead ka paisa bhi gaya, customer bhi gaya.', i: Phone },
+              { t: 'Alag-Alag Tool Me Paisa Waste', d: 'Ek tool SMS ke liye, ek WhatsApp ke liye, ek ads ke liye — sab alag, koi system nahi, bill sabka.', i: CreditCard },
+              { t: 'Koi Clear Strategy Nahi', d: 'Aaj reel, kal ad, parso kuch aur. Bina strategy ke marketing — mehnat zyada, result kam.', i: Target },
+            ].map(s => { const I = s.i; return <div key={s.t} className="rounded-3xl border border-red-400/20 bg-red-500/[.06] p-5"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-red-500/15 text-red-300"><I className="h-5 w-5" /></span><h3 className="mt-3 font-extrabold leading-snug [overflow-wrap:anywhere]">{s.t}</h3><p className="mt-1 text-sm leading-relaxed text-[#C7CBE6]">{s.d}</p></div>; })}
+          </div>
+          <div className="mt-4 overflow-hidden rounded-[28px] border border-[#E6B84A]/30 bg-gradient-to-b from-[#1A2145] to-[#0B1026] p-5 sm:p-7">
+            <p className="text-xs font-bold tracking-[0.18em] text-[#E6B84A]">ALKA ELITES PROMISE</p>
+            <h3 className="font-display mt-2 text-[clamp(1.4rem,4.5vw,2rem)] font-black">Hum Pehle Research Karte Hai, <span className="gradient-text">Phir Platform Select Karte Hai.</span></h3>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#C7CBE6]">Har business ek jaisa nahi. Isliye hum pehle samajhte hain — phir wahi platform, wahi message, wahi follow-up jo aapke customer ko suit kare.</p>
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {VSL_STEPS.map(s => <div key={s.n} className="rounded-3xl glass p-4"><span className="text-xs font-black tracking-widest text-[#E6B84A]">{s.n}</span><h4 className="mt-1 font-extrabold">{s.t}</h4><p className="mt-1 text-sm leading-relaxed text-[#C7CBE6]">{s.d}</p></div>)}
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-2 rounded-2xl bg-[#E6B84A]/10 px-4 py-3 text-sm font-bold text-[#F5DE9A]"><Zap className="h-4 w-4 shrink-0" /><span className="[overflow-wrap:anywhere]">Special Note: 3000 Calls Reserved Only For Personal Clients — pehle aao, pehle pao wali priority.</span></div>
+          </div>
+        </section>
+
+        {/* 3 SERVICES */}
+        <section id="services" className="mt-14">
+          <p className="text-xs font-bold tracking-[0.18em] text-[#C084FC]">STEP 1 • SERVICE CHUNO</p>
+          <h2 className="font-display mt-2 text-[clamp(1.6rem,5vw,2.4rem)] font-black">Sab Kuch Ek Jagah. <span className="gradient-text">Jo Chahiye, Wahi Chuno.</span></h2>
+          <p className="mt-1 text-sm text-[#C7CBE6]">Card dabao — aapki choice lead form me auto-select ho jayegi.</p>
+          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-3">
+            {SERVICES.map(s => { const Icon = s.icon; const active = interest === s.name; return (
+              <button key={s.name} onClick={() => chooseInterest(s.name, s.kind)} className={`relative rounded-3xl border p-4 text-left transition ${s.highlight ? 'border-[#E6B84A]/60 bg-[#E6B84A]/[0.08]' : active ? 'border-[#A855F7] bg-[#A855F7]/15 shadow-[0_0_0_2px_#A855F7]' : 'border-white/10 bg-white/[.04] hover:border-white/25 hover:bg-white/[.07]'}`}>
+                {s.highlight && <span className="absolute -top-2 right-3 rounded-full bg-[#E6B84A] px-2.5 py-0.5 text-[10px] font-black text-[#171204]">NEW • HIGHLIGHT</span>}
+                <span className={`grid h-11 w-11 place-items-center rounded-2xl ${active || s.highlight ? 'gradient-btn' : 'bg-white/10'}`}><Icon className="h-5 w-5" /></span>
+                <span className="mt-3 block text-[15px] font-extrabold leading-tight [overflow-wrap:anywhere]">{s.name}</span>
+                <span className="mt-1 block text-xs leading-relaxed text-[#C7CBE6] [overflow-wrap:anywhere]">{s.desc}</span>
+                <span className={`mt-2 inline-flex items-center gap-1 text-[11px] font-bold ${active ? 'text-[#E9D5FF]' : 'text-[#C7CBE6]'}`}>{active ? <><CheckCircle2 className="h-3.5 w-3.5" /> Selected — Form me ready</> : s.tag}</span>
+              </button> ); })}
+          </div>
+          <div className="mt-4 rounded-3xl glass p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-extrabold">Custom Software — Aapke Business Ke Hisab Se</h3><p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#C7CBE6]">Template software har business pe fit nahi hota. Hum aapka kaam samajh kar banate hain — jo aapki team actually use kare, aur jo aapke customer ko smooth experience de.</p></div><button onClick={() => chooseInterest('Custom Software Development', 'Custom Software')} className="gold-btn rounded-full px-5 py-3 text-sm font-extrabold">Software Ke Liye Baat Karein →</button></div>
+            <div className="mt-3 flex flex-wrap gap-2">{['Custom CRM', 'Lead Management Software', 'Business Apps', 'Web Apps', 'Automation Software'].map(x => <span key={x} className="chip rounded-full px-3 py-1.5 text-xs font-bold">{x}</span>)}</div>
+          </div>
+        </section>
+
+        {/* 4 ALL-IN-ONE */}
+        <section className="mt-14 overflow-hidden rounded-[28px] border border-[#A855F7]/30 bg-gradient-to-b from-[#1A2145] to-[#0B1026] p-5 sm:p-8">
+          <p className="text-xs font-bold tracking-[0.18em] text-[#C084FC]">ALKA ELITES OWN SYSTEM</p>
+          <h2 className="font-display mt-2 text-[clamp(1.6rem,5vw,2.4rem)] font-black">Ek Login, <span className="gradient-text">Poora Business.</span></h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#C7CBE6]">Alag-alag app, alag-alag password, alag-alag bill — band. Alka Elites ka apna system: lead aaye, follow-up ho, payment aaye — sab ek jagah, ek nazar me.</p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {SYSTEM_FEATURES.map(s => { const I = s.i; return <div key={s.t} className="rounded-3xl glass p-4"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#E6B84A]/15 text-[#E6B84A]"><I className="h-5 w-5" /></span><h3 className="mt-3 font-extrabold">{s.t}</h3><p className="mt-1 text-sm leading-relaxed text-[#C7CBE6]">{s.d}</p></div>; })}
+            <div className="rounded-3xl bg-[#E6B84A] p-4 text-[#171204]"><h3 className="font-extrabold">Plus: Aapka Business, Aapka Control</h3><p className="mt-1 text-sm leading-relaxed">System aapke liye kaam kare — aap system ke peeche na bhaago. Demo ke liye FREE Audit form bharo.</p><a href="#lead-form" className="mt-3 inline-flex items-center gap-1 text-sm font-black">Demo Maango <ArrowRight className="h-4 w-4" /></a></div>
+          </div>
+        </section>
+
+        {/* 5 COURSES */}
+        <section id="courses" className="mt-14">
+          <p className="text-xs font-bold tracking-[0.18em] text-[#E6B84A]">COURSES • SEEKH KAR KAMAO, SEEKH KAR BADHO</p>
+          <h2 className="font-display mt-2 text-[clamp(1.6rem,5vw,2.4rem)] font-black">Course Nahi, <span className="gradient-text">Ek Nayi Shuruaat.</span></h2>
+          <p className="mt-1 text-sm text-[#C7CBE6]">Card ka CTA dabao — course lead form me auto-select ho jayega.</p>
+          <div className="mt-6 grid gap-4 lg:grid-cols-3">
+            {COURSES.map(c => { const Icon = c.icon; const active = interest === c.id; return (
+              <article key={c.id} className={`flex flex-col rounded-[28px] border p-5 ${active ? 'border-[#A855F7] bg-[#A855F7]/10' : 'border-white/10 bg-white/[.04]'}`}>
+                <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#E6B84A]/15 px-3 py-1.5 text-[11px] font-bold text-[#F5DE9A]"><Icon className="h-3.5 w-3.5" /> {c.badge}</span>
+                <h3 className="font-display mt-4 text-xl font-black leading-tight [overflow-wrap:anywhere]">{c.title}</h3>
+                <p className="mt-1 text-sm font-semibold text-[#E6B84A]">{c.hook}</p>
+                <p className="mt-3 text-sm leading-relaxed text-[#C7CBE6]"><strong className="text-white">Kiske liye:</strong> {c.who}</p>
+                <ul className="mt-3 space-y-1.5">{c.points.map(p => <li key={p} className="flex gap-2 text-sm text-[#E7E9F5]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" /><span className="[overflow-wrap:anywhere]">{p}</span></li>)}</ul>
+                <p className="mt-3 rounded-2xl bg-black/25 p-3 text-sm leading-relaxed text-[#C7CBE6]">{c.outcome}</p>
+                <button onClick={() => chooseInterest(c.id, 'Course')} className="mt-auto pt-4"><span className={`flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-extrabold ${active ? 'gradient-btn' : 'gold-btn'}`}>{active ? 'Selected — Form Me Ready ✓' : 'Syllabus Paayein'} <ArrowRight className="h-4 w-4" /></span></button>
+              </article> ); })}
+          </div>
+        </section>
+
+        {/* 6 WHY */}
+        <section className="mt-14">
+          <h2 className="font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black">Why Alka Elites?</h2>
+          <p className="mt-1 text-sm text-[#C7CBE6]">We Listen, We Understand, We Provide Solution.</p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {WHY.map(s => { const I = s.i; return <div key={s.t} className="rounded-3xl glass p-5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#A855F7]/20 text-[#E9D5FF]"><I className="h-5 w-5" /></span><h3 className="mt-3 font-extrabold [overflow-wrap:anywhere]">{s.t}</h3><p className="mt-1 text-sm leading-relaxed text-[#C7CBE6]">{s.d}</p></div>; })}
+          </div>
+        </section>
+
+        {/* 7 RESULTS */}
+        <section className="mt-14 overflow-hidden rounded-[28px] border border-white/10 bg-[#121838] p-5 sm:p-7">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div><p className="text-xs font-bold tracking-[0.18em] text-[#E6B84A]">RESULTS • LOG KYA KEHTE HAIN</p><h2 className="font-display mt-2 text-[clamp(1.5rem,4.5vw,2.2rem)] font-black">Bharosa Baaton Se Nahi, <span className="gradient-text">Kaam Se Banta Hai.</span></h2><p className="mt-2 text-xs font-semibold text-[#F5DE9A]">Since 2017 — Delivering Excellence in Marketing and Training</p></div>
+            <div><div className="flex gap-2">{[['400+','Brands'], ['10+','Years'], ['2017','Since']].map(([a,b]) => <div key={a} className="rounded-2xl bg-white/[.06] px-4 py-3 text-center"><p className="text-xl font-black text-[#E6B84A]">{a}</p><p className="text-[11px] text-[#C7CBE6]">{b}</p></div>)}</div></div>
+          </div>
+          <div className="mt-5 flex flex-col gap-3 rounded-2xl glass p-4 sm:flex-row sm:items-center">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#E6B84A]/15 text-lg font-black text-[#E6B84A]">D</span>
+            <div className="min-w-0"><p className="flex flex-wrap items-center gap-2 text-sm font-bold">Darshan Naik <span className="flex text-[#E6B84A]"><Star className="h-4 w-4 fill-current" /><Star className="h-4 w-4 fill-current" /><Star className="h-4 w-4 fill-current" /><Star className="h-4 w-4 fill-current" /><Star className="h-4 w-4 fill-current" /></span></p><p className="text-[13px] text-[#C7CBE6] [overflow-wrap:anywhere]">“I like this app” — 17 Jan 2026 ko diya gaya feedback.</p></div>
+            <a href="#lead-form" className="gradient-btn ml-auto inline-flex shrink-0 items-center gap-1 rounded-full px-5 py-3 text-sm font-extrabold">Aap Bhi Shuru Karein <ArrowRight className="h-4 w-4" /></a>
+          </div>
+        </section>
+
+        {/* MENTOR */}
+        <section id="mentor" className="mt-14 overflow-hidden rounded-[28px] border border-[#E6B84A]/30 bg-gradient-to-b from-[#1A2145] to-[#0B1026] p-5 sm:p-8">
+          <p className="text-xs font-bold tracking-[0.18em] text-[#E6B84A]">KNOW YOUR MENTOR</p>
+          <div className="mt-4 grid gap-6 lg:grid-cols-[360px_1fr] lg:gap-8">
+            <div>
+              <div className="overflow-hidden rounded-[24px] border-2 border-[#E6B84A] shadow-[0_20px_60px_rgba(230,184,74,.22)]">
+                <img src={mentorUrl} alt="Shubham Chavhan — Mentor" className="h-auto w-full object-contain" />
+              </div>
+              <div className="mt-4 rounded-2xl bg-[#E6B84A]/10 px-4 py-3 text-center">
+                <p className="text-sm font-extrabold text-[#F5DE9A]">Shubham Chavhan</p>
+                <p className="mt-0.5 text-xs text-[#C7CBE6]">Certified Digital Marketing Coach | Author | Speaker | Trainer</p>
+              </div>
+            </div>
+            <div className="min-w-0">
+              <h2 className="font-display text-[clamp(1.6rem,5vw,2.4rem)] font-black leading-tight">Meet Shubham Chavhan, your dedicated mentor and guide.</h2>
+              <p className="mt-4 text-[15px] leading-relaxed text-[#E7E9F5]">As a motivational speaker, business consultant, soft skills trainer, and Certified Digital Marketing Coach, Shubham brings over 10 years of hands-on experience in marketing, both online and offline. He has empowered numerous students and professionals to break barriers and unlock their true potential through his engaging and practical approach.</p>
+              <p className="mt-4 text-[15px] leading-relaxed text-[#E7E9F5]">With a strong background in martial arts, including boxing, taekwondo, kickboxing, wrestling, judo, and self-defense, Shubham understands the importance of discipline, resilience, and confidence. These skills not only build physical strength but also foster the mental toughness needed to navigate challenges in both academic and business environments.</p>
+              <p className="mt-4 text-[15px] leading-relaxed text-[#E7E9F5]">Shubham is also the author of the impactful book Time Management Secrets, sharing insights that resonate with students and professionals alike. His practical tips help you manage your time effectively, enabling you to focus on what truly matters.</p>
+              <p className="mt-4 text-[15px] font-bold leading-relaxed text-white">But Shubham is not just a trainer — he is a practitioner who does this every single day.</p>
+            </div>
+          </div>
+          <div className="mt-6 grid gap-3 md:grid-cols-2">
+            {MENTOR_BLOCKS.map(b => (
+              <article key={b.n} className={`rounded-3xl glass p-5 ${b.n === '5' ? 'md:col-span-2' : ''}`}>
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-[#E6B84A] text-sm font-black text-[#171204]">{b.n}</span>
+                <h3 className="mt-3 font-extrabold leading-snug [overflow-wrap:anywhere]">{b.t}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#C7CBE6] [overflow-wrap:anywhere]">{b.d}</p>
+              </article>
+            ))}
+          </div>
+          <p className="mt-6 rounded-2xl bg-black/25 p-4 text-[15px] leading-relaxed text-[#E7E9F5]">Driven by a mission to create a skilled, confident, and thriving nation, Shubham believes that anyone willing to invest in themselves can achieve greatness. With the Confidence Blueprint, you&apos;ll gain the tools and mindset to conquer challenges and reach your fullest potential, setting you up for success in every aspect of your life.</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <span className="rounded-full bg-[#E6B84A]/15 px-3.5 py-2 text-xs font-bold text-[#F5DE9A]">✨ Business Strategist | Personal Growth Mentor 🚀</span>
+            <span className="rounded-full bg-white/[.06] px-3.5 py-2 text-xs font-bold text-[#E7E9F5]">Certified Digital Marketing Coach | Author | Speaker | Trainer</span>
+            <span className="rounded-full bg-white/[.06] px-3.5 py-2 text-xs font-bold text-[#E7E9F5]">Empowering Success in Life &amp; Business</span>
+          </div>
+          <a href="#lead-form" className="gradient-btn mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-extrabold">Learn From Shubham — Book FREE Call <ArrowRight className="h-4 w-4" /></a>
+        </section>
+
+        {/* 8 LEAD FORM */}
+        <section id="lead-form" className="mt-12 overflow-hidden rounded-[28px] border border-[#E6B84A]/30 bg-gradient-to-b from-[#1A2145] to-[#0B1026] p-5 sm:p-8">
+          {success ? (
+            <div className="py-2 text-center">
+              <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-500/15 text-emerald-300"><CheckCircle2 className="h-9 w-9" /></span>
+              <h2 className="font-display mt-4 text-3xl font-black">Ho Gaya! 🎉</h2>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#C7CBE6]">Shukriya <strong className="text-white">{fullName}</strong>! Aapka <strong className="text-white">{interest}</strong> request mil gaya. Ab ek click me WhatsApp par bhejo — team wahi se strategy bhejegi.</p>
+              <div className="mx-auto mt-5 max-w-md rounded-2xl bg-black/25 p-4 text-left text-sm"><p><span className="text-[#C7CBE6]">Business / Goal:</span> <strong className="[overflow-wrap:anywhere]">{businessName}</strong></p><p className="mt-1"><span className="text-[#C7CBE6]">Budget:</span> <strong>{budget}</strong> • <span className="text-[#C7CBE6]">Mobile:</span> <strong>{mobile}</strong></p></div>
+              <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                <a href={waLink} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3.5 font-extrabold text-[#06230F]"><MessageCircle className="h-5 w-5" /> WhatsApp par Audit bhejo</a>
+                <a href={`tel:+${PHONE}`} className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 font-extrabold text-[#0B1026]"><Phone className="h-5 w-5" /> Call Karein</a>
+              </div>
+              <button onClick={resetForm} className="mt-4 text-sm font-bold text-[#C7CBE6] underline underline-offset-4">Naya lead add karein →</button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div><p className="text-xs font-bold tracking-[0.18em] text-[#E6B84A]">STEP 2 • 30 SECOND FORM • MAIN CONVERSION</p><h2 className="font-display mt-2 text-[clamp(1.6rem,5vw,2.3rem)] font-black">FREE Audit Ke Liye Form Bharo</h2><p className="mt-1 text-sm text-[#C7CBE6]">Selected: <strong className="text-white">{interest}</strong> ({interestKind}) — upar se badal sakte ho.</p></div>
+                {partialSaved && <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-300"><CheckCircle2 className="h-3.5 w-3.5" /> Saved</span>}
+              </div>
+              <div className="mt-5"><div className="flex justify-between text-xs font-bold"><span>Form progress</span><span>{progress}% complete</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-gradient-to-r from-[#6D28D9] to-[#E6B84A] transition-all" style={{ width: `${progress}%` }} /></div></div>
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                <label className="block"><span className="mb-1.5 block text-sm font-bold">Full Name *</span><input className={inputCls(errors.fullName)} value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Jaise: Rahul Sharma" autoComplete="name" /><span className="mt-1 block min-h-[18px] text-xs text-red-300">{errors.fullName || ''}</span></label>
+                <label className="block"><span className="mb-1.5 block text-sm font-bold">Mobile Number *</span><div className="flex gap-2"><span className="grid place-items-center rounded-2xl border border-white/15 bg-white/[.07] px-3 text-sm font-bold">+91</span><input className={inputCls(errors.mobile)} value={mobile} onChange={e => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10-digit mobile" inputMode="numeric" autoComplete="tel" /></div><span className="mt-1 block min-h-[18px] text-xs text-red-300">{errors.mobile || ''}</span></label>
+                <label className="block sm:col-span-2"><span className="mb-1.5 block text-sm font-bold">I Am Interested In *</span><select className={inputCls(errors.interest)} value={interest} onChange={e => { const v = e.target.value; setInterest(v); setInterestKind(COURSES.some(c => c.id === v) ? 'Course' : SERVICES.find(s => s.name === v)?.kind || 'Service'); }}><option value="">Select karein…</option><optgroup label="Services"><option>Bulk SMS</option><option>Bulk Voice Calls</option><option>WhatsApp Services</option><option>Digital Marketing</option><option>WhatsApp Chatbot (Official API)</option><option>Digital Automation</option><option>Design Development</option><option>Graphic Design</option></optgroup><optgroup label="Custom Software"><option>Custom Software Development</option></optgroup><optgroup label="Courses">{COURSES.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</optgroup></select><span className="mt-1 block min-h-[18px] text-xs text-red-300">{errors.interest || ''}</span></label>
+                <label className="block sm:col-span-2"><span className="mb-1.5 block text-sm font-bold">Business Name / Goal *</span><input className={inputCls(errors.businessName)} value={businessName} onChange={e => setBusinessName(e.target.value)} placeholder="Aapke business ka naam ya goal — jaise: Meri coaching ke liye zyada admissions" autoComplete="organization" /><span className="mt-1 block min-h-[18px] text-xs text-red-300">{errors.businessName || ''}</span></label>
+              </div>
+              <div className="mt-2"><span className="mb-2 block text-sm font-bold">Monthly Budget *</span><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{BUDGETS.map(b => <button type="button" key={b} onClick={() => setBudget(b)} className={`rounded-2xl border px-3 py-3 text-sm font-bold ${budget === b ? 'border-[#E6B84A] bg-[#E6B84A] text-[#171204] shadow-lg' : 'border-white/15 bg-white/[.06] hover:border-white/30'}`}>{b}</button>)}</div><span className="mt-1 block min-h-[18px] text-xs text-red-300">{errors.budget || ''}</span></div>
+              <label className="mt-2 block"><span className="mb-1.5 block text-sm font-bold">Message <span className="font-medium text-[#C7CBE6]">(optional)</span></span><textarea className={`${inputCls()} min-h-[84px] resize-y`} value={message} onChange={e => setMessage(e.target.value)} placeholder="Jaise: Mujhe WhatsApp pe zyada leads chahiye…" /></label>
+              {submitError && <p role="alert" className="mt-3 rounded-xl bg-red-500/15 px-3 py-2.5 text-sm font-semibold text-red-200">{submitError}</p>}
+              <button type="submit" disabled={busy} className="gradient-btn mt-5 flex w-full items-center justify-center gap-2 rounded-full py-4 text-base font-extrabold disabled:opacity-60">{busy ? 'Save ho raha hai…' : 'FREE Audit Paayein — WhatsApp par Strategy Lo'} <ArrowRight className="h-5 w-5" /></button>
+              <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-[#C7CBE6]"><Lock className="h-3.5 w-3.5" /> No spam. Aapka number sirf audit ke liye use hoga.</p>
+            </form>
+          )}
+        </section>
+
+        {/* 10 FOOTER */}
+        <footer className="mt-12 rounded-[28px] border border-white/10 bg-[#070A1A] p-5 sm:p-7">
+          <div className="flex flex-wrap justify-between gap-6">
+            <div className="max-w-sm"><h3 className="font-display text-xl font-black">ALKA ELITES</h3><p className="mt-1 text-sm font-semibold text-[#E6B84A]">We Listen, We Understand, We Provide Solution.</p><p className="mt-2 text-sm leading-relaxed text-[#C7CBE6]">shubhamchavhan.com • CEO: Shubham Chavhan<br />Since 2017 — Delivering Excellence in Marketing and Training • 400+ brand collaborations • 10+ Years Experience</p><a href="https://shubhamchavhan.com" target="_blank" rel="noopener" className="mt-3 inline-block text-sm font-bold text-[#C084FC] underline underline-offset-4 [overflow-wrap:anywhere]">shubhamchavhan.com ↗</a></div>
+            <div><h4 className="font-extrabold">Payment • UPI</h4><p className="mt-2 text-sm text-[#C7CBE6]">Paytm / PhonePe / Google Pay</p><p className="mt-1 font-mono text-lg font-bold tracking-wide">+91-9579937113</p><p className="mt-1 text-xs text-[#C7CBE6]">Payment ke baad screenshot WhatsApp par bhej dein.</p></div>
+            <div><h4 className="font-extrabold">Quick Contact</h4><a href={`tel:+${PHONE}`} className="mt-2 block text-sm font-bold">📞 {DISPLAY_PHONE}</a><a href="https://wa.me/919579937113" target="_blank" rel="noopener" className="mt-1 block text-sm font-bold">💬 WhatsApp par Audit</a><a href="#courses" className="mt-1 block text-sm font-bold">🎓 Courses Dekho</a><a href="https://shubhamchavhan.com" target="_blank" rel="noopener" className="mt-1 block text-sm font-bold">🌐 shubhamchavhan.com</a></div>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+            <p className="text-xs text-[#9AA0C2]">© 2026 Alka Elites — Digital Marketing, AI Automation, Custom Software &amp; Courses.</p>
+            <button onClick={() => { setPasscodeOpen(v => !v); setPasscodeError(''); }} aria-label="Owner access" className="text-xs text-[#5A617F] hover:text-[#C7CBE6]">• Owner</button>
+          </div>
+          {passcodeOpen && (
+            <div className="mt-4 rounded-2xl border border-white/10 bg-white/[.04] p-4">
+              <p className="text-sm font-bold">Owner Access</p>
+              <p className="mt-1 text-xs text-[#C7CBE6]">Admin section dekhne ke liye owner passcode daalein.</p>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <input type="password" inputMode="numeric" value={passcode} onChange={e => setPasscode(e.target.value.replace(/\D/g, '').slice(0, 10))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); unlockAdmin(); } }} placeholder="Owner passcode" className={inputCls()} aria-label="Owner passcode" />
+                <button onClick={unlockAdmin} className="gradient-btn shrink-0 rounded-2xl px-5 py-3 text-sm font-extrabold">Unlock Admin</button>
+                <button onClick={() => setPasscodeOpen(false)} className="shrink-0 rounded-2xl bg-white/10 px-5 py-3 text-sm font-bold">Cancel</button>
+              </div>
+              {passcodeError && <p role="alert" className="mt-2 text-xs text-red-300">{passcodeError}</p>}
+            </div>
+          )}
+        </footer>
+
+        {/* ADMIN — OWNER ONLY, AFTER FOOTER */}
+        <div id="admin-section" style={{ display: adminUnlocked ? 'block' : 'none' }}>
+          <section id="admin" className="mt-12 rounded-[28px] border border-white/12 bg-[#121838] p-5 sm:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold tracking-[0.18em] text-[#C084FC]">ADMIN • LEADS</p><h2 className="font-display mt-1 text-2xl font-black">Leads Dashboard</h2><p className="mt-1 text-sm text-[#C7CBE6]">Total leads: <strong className="text-white">{leads.length}</strong> • Sabhi leads synced rehte hain.</p><p className="mt-1 text-xs text-amber-300">Owner only — yeh section normal visitors ko nahi dikhta.</p></div><button onClick={() => setShowAdmin(v => !v)} className="rounded-full bg-white/10 px-4 py-2.5 text-sm font-bold">{showAdmin ? 'Admin band karein' : 'Leads Dekho'}</button></div>
+            {showAdmin && (
+              <div className="mt-6">
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <label className="relative flex-1"><Search className="absolute left-3 top-3.5 h-4 w-4 text-[#9AA0C2]" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Naam, mobile, business se search…" className={`${inputCls()} pl-9`} /></label>
+                  <label className="relative"><select value={filter} onChange={e => setFilter(e.target.value)} className={`${inputCls()} pr-9`}><option value="All">All</option><option value="Service">Services</option><option value="Custom Software">Custom Software</option><option value="Course">Courses</option>{allOptions.map(o => <option key={o} value={o}>{o}</option>)}</select><ChevronDown className="pointer-events-none absolute right-3 top-4 h-4 w-4" /></label>
+                  <button onClick={async () => { setLeadsLoading(true); try { await reloadRecords(); setLeadsError(''); } catch { setLeadsError('Refresh nahi hua.'); } finally { setLeadsLoading(false); } }} className="inline-flex items-center justify-center gap-1.5 rounded-2xl bg-white/10 px-4 py-3 text-sm font-bold"><RefreshCw className={`h-4 w-4 ${leadsLoading ? 'animate-spin' : ''}`} /> Refresh</button>
+                  <button onClick={exportCsv} disabled={!filtered.length} className="gradient-btn inline-flex items-center justify-center gap-1.5 rounded-2xl px-4 py-3 text-sm font-extrabold disabled:opacity-50"><Download className="h-4 w-4" /> Export CSV</button>
+                </div>
+                {leadsError && <p role="alert" className="mt-3 text-sm text-red-300">{leadsError}</p>}
+                {csvText && <div className="mt-4"><div className="flex items-center justify-between"><p className="text-sm font-bold">CSV Preview</p><button onClick={copyCsv} className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold"><Copy className="h-3.5 w-3.5" /> Copy CSV</button></div>{copyMsg && <p className="mt-1 text-xs text-emerald-300">{copyMsg}</p>}<textarea readOnly value={csvText} className="mt-2 h-28 w-full rounded-2xl border border-white/15 bg-black/30 p-3 font-mono text-[11px] leading-relaxed" /></div>}
+                {filtered.length === 0 ? (
+                  <div className="mt-6 rounded-3xl border border-dashed border-white/20 px-4 py-10 text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white/10"><Users className="h-6 w-6" /></span><h3 className="mt-3 font-extrabold">Abhi koi lead nahi hai</h3><p className="mx-auto mt-1 max-w-sm text-sm text-[#C7CBE6]">Jab koi form bharega, lead yahi dikhega.</p><button onClick={() => document.getElementById('lead-form')?.scrollIntoView({ behavior: 'smooth' })} className="mt-4 rounded-full gradient-btn px-5 py-2.5 text-sm font-bold">Form par jao</button></div>
+                ) : (
+                  <div className="mt-4 overflow-x-auto rounded-2xl border border-white/10">
+                    <table className="w-full min-w-[720px] text-left text-sm"><thead><tr className="bg-white/[.06] text-xs uppercase tracking-wide text-[#C7CBE6]"><th className="px-4 py-3">Lead</th><th className="px-4 py-3">Business / Goal</th><th className="px-4 py-3">Interested In / Budget</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Action</th></tr></thead><tbody>{filtered.map(l => <tr key={l.id} className="border-t border-white/10 align-top"><td className="px-4 py-3"><strong className="block [overflow-wrap:anywhere]">{l.value.fullName}</strong><a href={`tel:+91${l.value.mobile}`} className="text-[#C7CBE6] underline-offset-2 hover:underline">{l.value.mobile}</a></td><td className="px-4 py-3"><span className="block [overflow-wrap:anywhere]">{l.value.businessName}</span></td><td className="px-4 py-3"><span className="block [overflow-wrap:anywhere]">{l.value.interest}</span><span className="text-xs text-[#C7CBE6]">{l.value.interestKind} • {l.value.budget}</span>{l.value.message && <span className="mt-1 block max-w-[220px] text-xs text-[#C7CBE6] [overflow-wrap:anywhere]">{l.value.message}</span>}</td><td className="px-4 py-3"><span className={`rounded-full px-2 py-1 text-[11px] font-bold ${l.value.status === 'submitted' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>{l.value.status}</span></td><td className="px-4 py-3">{deleteId === l.id ? <span className="flex items-center gap-1.5"><button onClick={() => deleteLead(l.id)} className="rounded-full bg-red-500 px-3 py-1.5 text-xs font-bold text-white">Pakka delete?</button><button onClick={() => setDeleteId(null)} className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold">Cancel</button></span> : <button onClick={() => setDeleteId(l.id)} className="rounded-full bg-red-500/15 px-3 py-1.5 text-xs font-bold text-red-200">Delete</button>}</td></tr>)}</tbody></table>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        </div>
+      </main>
+
+      <a href="https://wa.me/919579937113" target="_blank" rel="noopener" aria-label="WhatsApp par audit bhejo" className="fixed bottom-24 right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-[#06230F] shadow-[0_12px_30px_rgba(37,211,102,.45)] transition hover:scale-105 sm:bottom-6"><MessageCircle className="h-7 w-7" /></a>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0B1026]/95 px-3 py-3 backdrop-blur sm:hidden">
+        <div className="grid grid-cols-3 gap-2">
+          <a href={`tel:+${PHONE}`} className="flex items-center justify-center gap-1.5 rounded-full bg-white/10 py-3 text-[13px] font-extrabold"><Phone className="h-4 w-4" /> Call</a>
+          <a href={waLink} target="_blank" rel="noopener" className="flex items-center justify-center gap-1.5 rounded-full bg-[#25D366] py-3 text-[13px] font-extrabold text-[#06230F]"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
+          <a href="#lead-form" className="gradient-btn flex items-center justify-center gap-1 rounded-full py-3 text-[13px] font-extrabold"><Zap className="h-4 w-4" /> FREE Audit</a>
+        </div>
+      </div>
+      {toast && <div role="status" className="fixed left-1/2 top-[calc(var(--safe-area-inset-top)+16px)] z-50 -translate-x-1/2 rounded-full bg-white px-4 py-2.5 text-sm font-bold text-[#0B1026] shadow-2xl">{toast}</div>}
+    </div>
+  );
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,700;9..144,900&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0B1026;
+  --surface: #121838;
+  --surface-2: #171E3D;
+  --line: rgba(255,255,255,.12);
+  --text: #FFFFFF;
+  --muted: #C7CBE6;
+  --primary: #6D28D9;
+  --primary-2: #A855F7;
+  --accent: #E6B84A;
+  --safe-area-inset-top: var(--safe-area-inset-top, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0B1026; --surface: #121838; --text: #FFFFFF; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Plus Jakarta Sans', system-ui, -apple-system, Segoe UI, sans-serif; }
+.font-display { font-family: 'Fraunces', Georgia, serif; }
+.gradient-btn { background: linear-gradient(135deg, #6D28D9, #A855F7); box-shadow: 0 10px 30px rgba(168,85,247,.38); }
+.gradient-btn:active { transform: translateY(1px); }
+.gradient-text { background: linear-gradient(90deg, #E6B84A, #F59E0B, #E879F9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gold-btn { background: linear-gradient(135deg, #E6B84A, #C99A2E); color: #171204; box-shadow: 0 10px 28px rgba(230,184,74,.28); }
+.glass { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+.chip { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+input, select, textarea { color: #fff; }
+input::placeholder, textarea::placeholder { color: #9AA0C2; }
+select option { color: #0B1026; background: #fff; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
